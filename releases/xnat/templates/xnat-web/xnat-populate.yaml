@@ -1,0 +1,70 @@
+{{- if contains "-" .Chart.Version -}}
+{{- if  dig "xnat-web" "xnatPopulate" "enabled" false .Values.AsMap -}}
+{{- $fullName := include "xnat-web.fullname" . -}}
+{{- $secretName := printf "%s-admin" $fullName -}}
+{{- $xnatUrl := printf "http://%s" $fullName -}}
+{{- $pvcClaimName := printf "%s-populate" $fullName -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "xnat-web.fullname" . }}-populate
+  labels:
+    {{- include "xnat-web.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+{{- with index .Values "xnat-web" }}
+  ttlSecondsAfterFinished: ~
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 2000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: xnat-populate
+        image: ghcr.io/sydneyresearchtech/xnat-populate:0.1.0
+        args: ["groovy", "PopulateXnat.groovy", "--insecure", "--clean"]
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: XNAT_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ $secretName }}
+              key: username
+        - name: XNAT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ $secretName }}
+              key: password
+        - name: XNAT_URL
+          value: {{ $xnatUrl }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /home/groovy/data
+          name: data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: {{ .xnatPopulate.persistentVolumeClaimName | default $pvcClaimName }}
+      restartPolicy: Never
+{{- if not .xnatPopulate.persistentVolumeClaimName }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $pvcClaimName }}
+spec:
+  {{- toYaml .xnatPopulate.persistentVolumeClaim | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

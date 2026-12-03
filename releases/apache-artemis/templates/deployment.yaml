@@ -89,21 +89,10 @@ spec:
           {{- end }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: [/bin/bash, -x, -c]
+          command: [/bin/bash, -e, -x, -c]
           args:
-            - |
-              /opt/artemis/bin/artemis create \
-                --user=$(ARTEMIS_USER) \
-                --password=$(ARTEMIS_PASSWORD) \
-                --silent \
-                --require-login \
-                --http-host=[::] \
-                --relax-jolokia \
-                .
-              if [ -d ./etc-override ]; then
-                for file in `ls ./etc-override`; do echo copying file to etc folder: $file; cp ./etc-override/$file ./etc || :; done
-              fi
-              sed -i'' 's|tcp://0\.0\.0\.0|tcp://[::]|' etc/*
+            - |-
+              {{- .Files.Get "scripts/create.sh" | nindent 14 }}
           env:
             - name: ARTEMIS_USER
               valueFrom:
@@ -116,14 +105,19 @@ spec:
                   name: {{ include "apache-artemis.fullname" . }}
                   key: password
             # https://artemis.apache.org/components/artemis/documentation/latest/using-server.html#adding-bootstrap-dependencies
-            # - name: JAVA_ARGS_APPEND
+          # - name: JAVA_ARGS_APPEND
           volumeMounts:
+            - mountPath: /tmp
+              name: empty-dir
+              subPath: tmp
             - mountPath: /var/lib/artemis-instance
               name: instance
             - mountPath: /var/lib/artemis-instance/etc-override
               name: apache-artemis-etc
               readOnly: true
       volumes:
+        - name: empty-dir
+          emptyDir: {}
         - name: apache-artemis-etc
           configMap:
             name: {{ include "apache-artemis.fullname" . }}
@@ -142,6 +136,9 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Delete
+    whenScaled: Retain
   volumeClaimTemplates:
     - metadata:
         name: instance

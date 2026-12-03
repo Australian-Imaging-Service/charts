@@ -1,0 +1,8 @@
+generate-release-notes: true
+git-repo: charts
+owner: Australian-Imaging-Service
+release-name-template: "{{ .Name }}-{{ .Version }}"
+skip-existing: true
+make-release-latest: false
+package-commit-message: "Publishing chart package for {{ .ReleaseName }}"
+registry-url: oci://ghcr.io/australian-imaging-service/charts

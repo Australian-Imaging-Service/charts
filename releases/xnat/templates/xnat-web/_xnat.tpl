@@ -27,12 +27,22 @@
 {{- end -}}
 
 {{- define "xnat-web.xnat.siteUrl" -}}
-{{- with (index .Values "xnat-web") -}}
-{{- if .ingress.enabled -}}
-{{- $proto := (ternary "http" "https" (empty .ingress.tls)) -}}
-{{ printf "%s://%s" $proto (index .ingress.hosts 0 "host") }}
-{{- else -}}
-http://localhost:8080
+{{- $proto := "https" -}}
+{{- $domain := "localhost" -}}
+{{- $port := "8080" -}}
+{{- $path := "" -}}
+{{- with index .Values "xnat-web" -}}
+{{- if .httpRoute.enabled -}}
+  {{- $proto = "https" -}}
+  {{- $domain = index .httpRoute.hostnames 0 -}}
+  {{- $port = "" -}}
+  {{- $path = "" -}}
+{{- else if .ingress.enabled -}}
+  {{- $proto = (ternary "http" "https" (empty .ingress.tls)) -}}
+  {{- $domain = index .ingress.hosts 0 "host" -}}
+  {{- $port = "" -}}
+  {{- $path = "" -}}
 {{- end }}
 {{- end }}
+{{- $proto }}://{{ $domain }}{{- if $port }}:{{ $port }}{{- end }}{{- if $path }}{{ $path }}{{- end }}
 {{- end -}}

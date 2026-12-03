@@ -1,20 +1,23 @@
 {{- $checksumConfigmap := (include (print .Template.BasePath "/xnat-web/configmap.yaml") . | sha256sum) -}}
 {{- $checksumSecret := (include (print .Template.BasePath "/xnat-web/secret.yaml") . | sha256sum) -}}
-{{- with (index .Values "xnat-web") -}}
+{{- $fullName := include "xnat-web.fullname" . -}}
+{{- $labels := include "xnat-web.statefulsetLabels" . -}}
+{{- $serviceAccountName := include "xnat-web.serviceAccountName" . -}}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: {{ include "xnat-web.fullname" $ }}
+  name: {{ include "xnat-web.fullname" . }}
   labels:
-    {{- include "xnat-web.labels" $ | nindent 4 }}
+    {{- include "xnat-web.labels" . | nindent 4 }}
 spec:
+{{- with index .Values "xnat-web" }}
   {{- if not .autoscaling.enabled }}
   replicas: {{ .replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "xnat-web.statefulsetLabels" $ | nindent 6 }}
-  serviceName: {{ include "xnat-web.fullname" $ }}
+      {{- $labels | nindent 6 }}
+  serviceName: {{ $fullName }}
   template:
     metadata:
       annotations:
@@ -24,13 +27,13 @@ spec:
         checksum/configmap: {{ $checksumConfigmap }}
         checksum/secret: {{ $checksumSecret }}
       labels:
-        {{- include "xnat-web.statefulsetLabels" $ | nindent 8 }}
+        {{- $labels | nindent 8 }}
     spec:
       {{- with .imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "xnat-web.serviceAccountName" $ }}
+      serviceAccountName: {{ $serviceAccountName }}
       securityContext:
         {{- toYaml .podSecurityContext | nindent 8 }}
       containers:
@@ -92,52 +95,33 @@ spec:
         - name: plugin-logs
           securityContext:
             {{- toYaml .securityContext | nindent 12 }}
-          image: debian:bullseye-slim
+          image: fluent/fluent-bit:5.2.1
           imagePullPolicy: {{ .image.pullPolicy }}
-          command: [bash, -c]
           args:
-            - |
-              # wait for logs to appear
-              until [[ -d /data/xnat/home/logs && $(ls -A /data/xnat/home/logs) ]]; do
-                sleep 5
-              done
-              sleep 30
-              # Display logs to stdout
-              for f in /data/xnat/home/logs/*.log; do
-                tail -F "${f}" &
-              done
-              wait
+            - -i tail
+            - -p path=/data/xnat/home/logs/*.log
+            - -o stdout
           volumeMounts:
             - name: xnat-home
               mountPath: /data/xnat/home
               readOnly: true
       initContainers:
         - name: config
-          image: ghcr.io/sydneyresearchtech/debian
-          command: [bash, -c]
+          image: ghcr.io/australian-imaging-service/postgres:alpine3.24
+          command: [bash, -e, -x, -c]
           args:
-            - |
-              set -x
-              PGJDBCURI="jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}"
-              export PGJDBCURI
-              # Popluate and merge Secrets for config
-              for f in /k8s_config/*; do
-                file="$(basename ${f})"
-                envsubst < "${f}" > "/data/xnat/home/config/${file}"
-              done
-              # Popluate and merge Secrets for plugins and auth plugins
-              mkdir -p /data/xnat/home/config/auth
-              for f in /k8s_plugins/*; do
-                file="$(basename ${f})"
-                DEST="/data/xnat/home/plugins"
-                grep -q '^auth.method=' "${f}" && \
-                  DEST="/data/xnat/home/config/auth"
-                envsubst < "${f}" > "${DEST}/${file}"
-              done
-              # Wait for the postgresql database to be ready
-              which pg_isready &>/dev/null && \
-                until pg_isready --quiet; do sleep 5; done
+            - |-
+              {{- $.Files.Get "scripts/config.sh" | nindent 14 }}
           env:
+            # WORKAROUND create fileSore paths
+            - name: FILESTORE
+              value: >-
+                {{ .archivePath }}
+                {{ .buildPath }}
+                {{ .inboxPath }}
+                {{ .pipelinePath }}
+                {{ .prearchivePath }}
+                {{ .triagePath }}
             - name: PGDATABASE
               {{- (include "xnat.postgresql.database" $) | nindent 14 }}
             - name: PGHOST
@@ -184,23 +168,24 @@ spec:
             - mountPath: /k8s_plugins
               name: conf-plugins
               readOnly: true
+            # WORKAROUND create fileSore paths
+            {{- $fileStorePath := .fileStorePath -}}
+            {{- range $name, $c := .volumes }}
+            {{- if $c.size }}
+            - mountPath: {{ $c.mountPath | default $fileStorePath | quote }}
+              name: {{ $name }}
+              {{- if $c.mountPropagation }}
+              mountPropagation: {{ $c.mountPropagation | default "None" | quote }}
+              {{- end }}
+            {{- end }}
+            {{- end }}
         - name: home
           image: "{{ .image.repository }}:{{ .image.tag | default $.Chart.AppVersion }}"
           imagePullPolicy: {{ .image.pullPolicy }}
-          command: [bash, -c]
+          command: [bash, -e, -x, -c]
           args:
-            - |
-              set -x
-              shopt -s extglob
-              plugins=( {{ join " " (keys .plugins) }} )
-              # Copy Tomcat folder
-              cp -r --preserve=mode,timestamps --update=none /usr/local/tomcat/* /TOMCAT
-              # Copy XNAT_HOME directory excluding the plugins folder
-              cp -r --preserve=mode,timestamps --update=none ${XNAT_HOME}/!(plugins) /XNAT_HOME
-              # Copy plugins that are configured in values.yml
-              for plugin in ${plugins[@]}; do
-                cp -r --preserve=mode,timestamps --update=none ${XNAT_HOME}/plugins/${plugin}-* /XNAT_HOME_PLUGINS || true
-              done
+            - |-
+              {{- $.Files.Get "scripts/home.sh" | nindent 14 }}
           securityContext:
             {{- toYaml .securityContext | nindent 12 }}
           volumeMounts:
@@ -213,10 +198,10 @@ spec:
       volumes:
         - name: entrypoint
           configMap:
-            name: {{ include "xnat-web.fullname" $ }}-entrypoint
+            name: {{ $fullName }}-entrypoint
         - name: passwd
           configMap:
-            name: {{ include "xnat-web.fullname" $ }}
+            name: {{ $fullName }}
             items:
               - key: passwd
                 path: passwd

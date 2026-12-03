@@ -1,16 +1,20 @@
 {{/*
 */}}
 {{- define "xnat.activemq.existingSecret" -}}
-{{ printf "%s-apache-artemis" .Release.Name }}
+{{- index .Values "apache-artemis" "auth" "brokerUrl" | default (printf "%s-apache-artemis" .Release.Name) }}
 {{- end }}
 
 {{/*
 */}}
 {{- define "xnat.activemq.brokerUrl" -}}
+{{- if (index .Values "apache-artemis" "auth" "brokerUrl") -}}
+value: {{ index .Values "apache-artemis" "auth" "brokerUrl" }}
+{{- else }}
 valueFrom:
   secretKeyRef:
     name: {{ include "xnat.activemq.existingSecret" . }}
     key: {{ index .Values "apache-artemis" "auth" "secretKeys" "brokerUrlKey" }}
+{{- end }}
 {{- end }}
 
 {{/*

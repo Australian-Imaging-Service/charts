@@ -1,3 +1,8 @@
+**IMPORTANT NOTE**
+Do not use this helm chart for production systems.
+For production workloads, use PaaS or the Apache Artemis message broker operator.
+This helm chart is for **non-production** workloads only.
+It exists for development, testing and proof of concept (PoC) purposes.
 1. Get the application URL by running these commands:
 {{- if .Values.httpRoute.enabled }}
 {{- if .Values.httpRoute.hostnames }}

@@ -18,6 +18,7 @@ global:
 apache-artemis:
   enabled: false
   auth:
+    brokerUrl: ""
     existingSecret: ""
     secretKeys:
       brokerUrlKey: brokerUrl
@@ -69,6 +70,18 @@ postgresql:
 
 xnat-web:
   enabled: true
+
+  siteConfig:
+    checksums: false
+    enableDicomReceiver: false
+    enabledProviders: ["localdb"]
+    passwordComplexity: '^.*$'
+    siteDescriptionText: >-
+      Welcome to **XNAT**: You can change this site description by clicking the **Administer->Site Administration**
+      menu option, and modifying the **Site Description** setting on the **Site Setup** tab.
+    siteId: XNAT
+    siteLogoPath: /images/logo.png
+    userRegistration: false
 
   replicaCount: 1
 
@@ -127,6 +140,44 @@ xnat-web:
     #  - secretName: chart-example-tls
     #    hosts:
     #      - chart-example.local
+
+  # -- Expose the xnat-web service via gateway-api HTTPRoute
+  # Requires Gateway API resources and suitable controller installed within the cluster
+  # (see: https://gateway-api.sigs.k8s.io/guides/)
+  httpRoute:
+    # HTTPRoute enabled.
+    enabled: false
+    # HTTPRoute annotations.
+    annotations: {}
+    # Which Gateways this Route is attached to.
+    parentRefs:
+    - name: gateway
+      sectionName: https
+      # namespace: default
+    # Hostnames matching HTTP header.
+    hostnames:
+    - chart-example.local
+    # List of rules and filters applied.
+    rules:
+    - matches:
+      - path:
+          type: PathPrefix
+          value: /headers
+    #   filters:
+    #   - type: RequestHeaderModifier
+    #     requestHeaderModifier:
+    #       set:
+    #       - name: My-Overwrite-Header
+    #         value: this-is-the-only-value
+    #       remove:
+    #       - User-Agent
+    # - matches:
+    #   - path:
+    #       type: PathPrefix
+    #       value: /echo
+    #     headers:
+    #     - name: version
+    #       value: v2
 
   resources: {}
     # We usually recommend not to specify default resources and to leave this as a conscious

@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "properties": {
+    "xnat-web": {
+      "properties": {
+        "siteConfig": {
+          "properties": {
+            "enableCsrfToken": {
+              "type": "boolean"
+            },
+            "aliasTokenTimeout": {
+              "type": "string"
+            },
+            "uiDisplaySeriesDescription": {
+              "type": "boolean"
+            },
+            "defaultToSortedListings": {
+              "type": "boolean"
+            },
+            "uiShowLeftBar": {
+              "type": "boolean"
+            },
+            "emailVerification": {
+              "type": "boolean"
+            },
+            "requireChangeJustification": {
+              "type": "boolean"
+            },
+            "maxFailedLoginsLockoutDuration": {
+              "type": "string"
+            },
+            "uiShowPrearchiveFileActions": {
+              "type": "boolean"
+            },
+            "maxNumberOfSessionsForJobsWithSharedData": {
+              "type": "integer"
+            },
+            "passwordHistoryDuration": {
+              "type": "string"
+            },
+            "reloadPrearcDatabaseOnStartup": {
+              "type": "boolean"
+            },
+            "defaultJmsListenerMinConcurrency": {
+              "type": "integer"
+            },
+            "siteWideAlertType": {
+              "type": "string"
+            },
+            "allowNonAdminsToClaimUnassignedSessions": {
+              "type": "boolean"
+            },
+            "uiShowLeftBarProjects": {
+              "type": "boolean"
+            },
+            "requireImageAssessorLabels": {
+              "type": "boolean"
+            },
+            "uiAllowPetTracerConfiguration": {
+              "type": "boolean"
+            },
+            "uiPrearchiveHideArchiveBtn": {
+              "type": "boolean"
+            },
+            "preventCrossModalityMerge": {
+              "type": "boolean"
+            },
+            "sessionTimeoutMessage": {
+              "type": "string"
+            },
+            "adminEmail": {
+              "type": "string"
+            },
+            "dataPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "uiAllowBlockedSubjectAssessorView": {
+              "type": "boolean"
+            },
+            "separateSecondaryDicomOnArchive": {
+              "type": "boolean"
+            },
+            "requireSaltedPasswords": {
+              "type": "boolean"
+            },
+            "uiDisplayScanModality": {
+              "type": "boolean"
+            },
+            "databaseUpdateRequiredWarning": {
+              "type": "string"
+            },
+            "prearchiveOperationJmsListenerMinConcurrency": {
+              "type": "integer"
+            },
+            "failMergeOn": {
+              "type": "array"
+            },
+            "htmlResourceRenderingWhitelist": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "requireEventName": {
+              "type": "boolean"
+            },
+            "siteWideAlertMessage": {
+              "type": "string"
+            },
+            "uiAllowProjectDelete": {
+              "type": "boolean"
+            },
+            "addCountFieldsToProjectListings": {
+              "type": "boolean"
+            },
+            "enableSitewideSeriesImportFilter": {
+              "type": "boolean"
+            },
+            "securityMaxLoginInterval": {
+              "type": "integer"
+            },
+            "concurrentMaxSessions": {
+              "type": "integer"
+            },
+            "uiDisplaySeriesClass": {
+              "type": "boolean"
+            },
+            "siteDescriptionType": {
+              "type": "string"
+            },
+            "zipCompressionMethod": {
+              "type": "integer"
+            },
+            "siteDescriptionText": {
+              "type": "string"
+            },
+            "cachePath": {
+              "type": "string"
+            },
+            "uiShowLeftBarBrowse": {
+              "type": "boolean"
+            },
+            "securityChannel": {
+              "type": "string"
+            },
+            "ipsThatCanSendEmailsThroughRest": {
+              "type": "string"
+            },
+            "checksums": {
+              "type": "boolean"
+            },
+            "zipExtensions": {
+              "type": "string"
+            },
+            "mainPageSearchDatatypeOptions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "passwordExpirationType": {
+              "type": "string"
+            },
+            "siteLogoPath": {
+              "type": "string"
+            },
+            "sitewideSeriesImportFilter": {
+              "type": "string"
+            },
+            "allowHtmlResourceRendering": {
+              "type": "boolean"
+            },
+            "passwordExpirationDate": {
+              "type": "string"
+            },
+            "prearchiveOperationJmsListenerMaxConcurrency": {
+              "type": "integer"
+            },
+            "userRegistration": {
+              "type": "boolean"
+            },
+            "uiAllowScanAddition": {
+              "type": "boolean"
+            },
+            "uiHideXnatUploadAssistantDownload": {
+              "type": "boolean"
+            },
+            "siteLoginLanding": {
+              "type": "string"
+            },
+            "uiShowRecentExptListScannerName": {
+              "type": "boolean"
+            },
+            "sitewideAnonymizationScript": {
+              "type": "string"
+            },
+            "uiShowRecentExptListTracerName": {
+              "type": "boolean"
+            },
+            "uiAllowScanTypeModification": {
+              "type": "boolean"
+            },
+            "securityLastModifiedInterval": {
+              "type": "integer"
+            },
+            "uiShowScanTypeMapping": {
+              "type": "boolean"
+            },
+            "uiExptAllowLabelChange": {
+              "type": "boolean"
+            },
+            "roleRepositoryService": {
+              "type": "string"
+            },
+            "initialized": {
+              "type": "boolean"
+            },
+            "ftpPath": {
+              "type": "string"
+            },
+            "primaryAdminUsername": {
+              "type": "string"
+            },
+            "restrictUserListAccessToAdmins": {
+              "type": "boolean"
+            },
+            "siteDescriptionPage": {
+              "type": "string"
+            },
+            "uiShowAdminManageSiteFeatures": {
+              "type": "boolean"
+            },
+            "dicomFileNameTemplate": {
+              "type": "string"
+            },
+            "sessionXmlRebuilderRepeat": {
+              "type": "integer"
+            },
+            "uiDebugExtensionPoints": {
+              "type": "boolean"
+            },
+            "imageSessionDisplayNamePlural": {
+              "type": "string"
+            },
+            "displayedUserIdentifierType": {
+              "type": "string"
+            },
+            "aliasTokenTimeoutSchedule": {
+              "type": "string"
+            },
+            "uiDateTimeSecondsFormat": {
+              "type": "string"
+            },
+            "interactiveAgentIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "maintainFileHistory": {
+              "type": "boolean"
+            },
+            "triagePath": {
+              "type": "string"
+            },
+            "passwordComplexityMessage": {
+              "type": "string"
+            },
+            "uiShowLeftBarFavorites": {
+              "type": "boolean"
+            },
+            "emailVerificationMessage": {
+              "type": "string"
+            },
+            "emailProjectAccessRequestToAdmin": {
+              "type": "boolean"
+            },
+            "securityExternalUserParDisabled": {
+              "type": "boolean"
+            },
+            "sessionArchiveTimeoutInterval": {
+              "type": "integer"
+            },
+            "pathErrorWarning": {
+              "type": "string"
+            },
+            "csrfEmailAlert": {
+              "type": "boolean"
+            },
+            "showChangeJustification": {
+              "type": "boolean"
+            },
+            "uiTimeFormat": {
+              "type": "string"
+            },
+            "defaultProjectAutoArchiveSetting": {
+              "type": "integer"
+            },
+            "uiShowProjectManageFiles": {
+              "type": "boolean"
+            },
+            "featureService": {
+              "type": "string"
+            },
+            "uiAllowMoreProjectInvestigators": {
+              "type": "boolean"
+            },
+            "useSopInstanceUidToUniquelyIdentifyDicom": {
+              "type": "boolean"
+            },
+            "siteUrl": {
+              "type": "string"
+            },
+            "passwordExpirationInterval": {
+              "type": "string"
+            },
+            "uiLoginFailureMessage": {
+              "type": "string"
+            },
+            "sitewidePetTracers": {
+              "type": "string"
+            },
+            "imageSessionDisplayNameSingular": {
+              "type": "string"
+            },
+            "scanTypeMapping": {
+              "type": "boolean"
+            },
+            "uiAllowNonAdminProjectCreation": {
+              "type": "boolean"
+            },
+            "receivedFileUser": {
+              "type": "string"
+            },
+            "defaultToPagedRestfulLists": {
+              "type": "boolean"
+            },
+            "maxFailedLogins": {
+              "type": "integer"
+            },
+            "enableSitewideAnonymizationScript": {
+              "type": "boolean"
+            },
+            "pipelinePath": {
+              "type": "string"
+            },
+            "uiAllowSubjectCreateFromExptEdit": {
+              "type": "boolean"
+            },
+            "uiShowRecentExptListDate": {
+              "type": "boolean"
+            },
+            "par": {
+              "type": "boolean"
+            },
+            "processingUrl": {
+              "type": "string"
+            },
+            "inactivityBeforeLockout": {
+              "type": "string"
+            },
+            "requireLogin": {
+              "type": "boolean"
+            },
+            "fileOperationUsedForJobsWithSharedData": {
+              "type": "string"
+            },
+            "uiAllowQuarantine": {
+              "type": "boolean"
+            },
+            "uiShowLeftBarSearch": {
+              "type": "boolean"
+            },
+            "canResetFailedLoginsWithForgotPassword": {
+              "type": "boolean"
+            },
+            "uiDateTimeFormat": {
+              "type": "string"
+            },
+            "uiExptAllowSubjectChange": {
+              "type": "boolean"
+            },
+            "sessionXmlRebuilderInterval": {
+              "type": "integer"
+            },
+            "enableProjectsSeriesImportFilter": {
+              "type": "string"
+            },
+            "inactivityBeforeLockoutSchedule": {
+              "type": "string"
+            },
+            "securityAllowNonPrivateProjects": {
+              "type": "boolean"
+            },
+            "sessionTimeout": {
+              "type": "string"
+            },
+            "backupDeletedToCache": {
+              "type": "boolean"
+            },
+            "roleService": {
+              "type": "string"
+            },
+            "enableDicomReceiver": {
+              "type": "boolean"
+            },
+            "enableDicomReceiverPropertyChangedListener": {
+              "type": "string"
+            },
+            "prearchivePath": {
+              "type": "string"
+            },
+            "passwordComplexity": {
+              "type": "string"
+            },
+            "archivePath": {
+              "type": "string"
+            },
+            "enableDirectArchiveAppend": {
+              "type": "boolean"
+            },
+            "buildPath": {
+              "type": "string"
+            },
+            "enabledProviders": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allowDataAdmins": {
+              "type": "boolean"
+            },
+            "enableNativeDicomPreCompression": {
+              "type": "boolean"
+            },
+            "uiShowManageFiles": {
+              "type": "boolean"
+            },
+            "passwordReuseRestriction": {
+              "type": "string"
+            },
+            "defaultJmsListenerMaxConcurrency": {
+              "type": "integer"
+            },
+            "matchSecurityProtocol": {
+              "type": "boolean"
+            },
+            "siteWideAlertStatus": {
+              "type": "integer"
+            },
+            "uiExptAllowProjectChange": {
+              "type": "boolean"
+            },
+            "displayHostName": {
+              "type": "string"
+            },
+            "securityNewUserRegistrationDisabled": {
+              "type": "boolean"
+            },
+            "securityLocalDbParRegistrationDisabled": {
+              "type": "boolean"
+            },
+            "uiDateFormat": {
+              "type": "string"
+            },
+            "inboxPath": {
+              "type": "string"
+            },
+            "projectAllowAutoArchive": {
+              "type": "boolean"
+            },
+            "resetFailedLoginsSchedule": {
+              "type": "string"
+            },
+            "uiHideCompressedUploaderUploadOption": {
+              "type": "boolean"
+            },
+            "uiAllowAdvancedSearch": {
+              "type": "boolean"
+            },
+            "featureRepositoryService": {
+              "type": "string"
+            },
+            "siteHomeLayout": {
+              "type": "string"
+            },
+            "siteLandingLayout": {
+              "type": "string"
+            },
+            "uiDefaultCompressedUploaderImporter": {
+              "type": "string"
+            },
+            "uiHideDesktopClientDownload": {
+              "type": "boolean"
+            },
+            "sitewidePetMr": {
+              "type": "string"
+            },
+            "sitewideSeriesImportFilterMode": {
+              "type": "string"
+            },
+            "rerunProjectAnonOnRename": {
+              "type": "boolean"
+            },
+            "siteId": {
+              "type": "string"
+            },
+            "uiNewUserRequireCaptcha": {
+              "type": "boolean"
+            },
+            "removeScanAggregateFields": {
+              "type": "boolean"
+            },
+            "uiAllowNewUserComments": {
+              "type": "boolean"
+            },
+            "siteHome": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "siteId"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "siteConfig"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "xnat-web"
+  ],
+  "title": "Values",
+  "type": "object"
+}

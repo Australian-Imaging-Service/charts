@@ -1,0 +1,65 @@
+{{- if contains "-" .Chart.Version -}}
+{{- if  dig "xnat-web" "xnatPopulate" "enabled" false .Values.AsMap -}}
+{{- $fullname := include "xnat-web.fullname" . -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "xnat-web.fullname" . }}-populate
+  labels:
+    {{- include "xnat-web.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+{{- with index .Values "xnat-web" }}
+  ttlSecondsAfterFinished: 0
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 2000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: xnat-populate
+        image: ghcr.io/sydneyresearchtech/xnat-populate:0.1.0
+        args: ["groovy", "PopulateXnat.groovy", "--insecure", "--clean"]
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: XNAT_USER
+          valueFrom:
+            secretKeyRef:
+              name: xnat-xnat-web-admin
+              key: username
+        - name: XNAT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: xnat-xnat-web-admin
+              key: password
+        - name: XNAT_URL
+          value: http://{{ $fullname }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /home/groovy/data
+          name: data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: {{ $fullname }}-populate
+      restartPolicy: Never
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $fullname }}-populate
+spec:
+  {{- toYaml .xnatPopulate.persistentVolumeClaim | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- end -}}
