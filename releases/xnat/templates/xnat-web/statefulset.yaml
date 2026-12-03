@@ -58,6 +58,42 @@ spec:
           resources:
             {{- toYaml .resources | nindent 12 }}
           volumeMounts:
+            # Tomcat runtime volume mounts
+            - mountPath: /usr/local/tomcat/temp
+              name: empty-dir
+              subPath: tomcat-temp
+            - mountPath: /usr/local/tomcat/work
+              name: empty-dir
+              subPath: tomcat-work
+            - mountPath: /usr/local/tomcat/logs
+              name: empty-dir
+              subPath: tomcat-logs
+            - mountPath: /tmp
+              name: empty-dir
+              subPath: tmp
+            - mountPath: /usr/local/tomcat/conf/Catalina
+              name: empty-dir
+              subPath: tomcat-conf-catalina
+            # XNAT theme configuration
+            # java.io.FileNotFoundException: /usr/local/tomcat/webapps/ROOT/themes/theme.json (Read-only file system)
+            # - mountPath: /usr/local/tomcat/webapps/ROOT/themes/theme.json
+            #   name: webapps-themes
+            #   subPath: theme.json
+            - mountPath: /usr/local/tomcat/webapps/ROOT/themes
+              name: empty-dir
+              subPath: webapps-themes
+            # XNAT web operational volume mounts
+            - mountPath: /data/xnat/home
+              name: empty-dir
+              subPath: xnat-home
+            - mountPath: /data/xnat/home/config
+              name: empty-dir
+              subPath: xnat-home-config
+              readOnly: true
+            - mountPath: /data/xnat/home/plugins
+              name: empty-dir
+              subPath: xnat-home-plugins
+            # Docker container operational mounts
             - mountPath: /docker-entrypoint.d
               name: entrypoint
               readOnly: true
@@ -65,17 +101,6 @@ spec:
               name: passwd
               readOnly: true
               subPath: passwd
-            - mountPath: /usr/local/tomcat
-              name: tomcat
-            - mountPath: /usr/local/tomcat/conf/Catalina
-              name: conf-catalina
-            - mountPath: /data/xnat/home
-              name: xnat-home
-            - mountPath: /data/xnat/home/config
-              name: xnat-home-config
-              readOnly: true
-            - mountPath: /data/xnat/home/plugins
-              name: xnat-home-plugins
             {{- range $name, $c := .persistence }}
             {{- if $c.size }}
             - mountPath: {{ $c.mountPath | quote }}
@@ -102,8 +127,9 @@ spec:
             - -p path=/data/xnat/home/logs/*.log
             - -o stdout
           volumeMounts:
-            - name: xnat-home
-              mountPath: /data/xnat/home
+            - mountPath: /data/xnat/home
+              name: empty-dir
+              subPath: xnat-home
               readOnly: true
       initContainers:
         - name: config
@@ -159,9 +185,11 @@ spec:
             {{- toYaml .securityContext | nindent 12 }}
           volumeMounts:
             - mountPath: /data/xnat/home/config
-              name: xnat-home-config
+              name: empty-dir
+              subPath: xnat-home-config
             - mountPath: /data/xnat/home/plugins
-              name: xnat-home-plugins
+              name: empty-dir
+              subPath: xnat-home-plugins
             - mountPath: /k8s_config
               name: conf-xnat
               readOnly: true
@@ -189,13 +217,21 @@ spec:
           securityContext:
             {{- toYaml .securityContext | nindent 12 }}
           volumeMounts:
-            - mountPath: /TOMCAT
-              name: tomcat
             - mountPath: /XNAT_HOME
-              name: xnat-home
+              name: empty-dir
+              subPath: xnat-home
             - mountPath: /XNAT_HOME_PLUGINS
-              name: xnat-home-plugins
+              name: empty-dir
+              subPath: xnat-home-plugins
       volumes:
+        - name: empty-dir
+          emptyDir: {}
+        - name: webapps-themes
+          configMap:
+            name: {{ $fullName }}
+            items:
+              - key: theme.json
+                path: theme.json
         - name: entrypoint
           configMap:
             name: {{ $fullName }}-entrypoint
@@ -205,17 +241,6 @@ spec:
             items:
               - key: passwd
                 path: passwd
-        - name: tomcat
-          emptyDir: {}
-        # SEVERE: Unable to create directory for deployment: [/usr/local/tomcat/conf/Catalina/localhost]
-        - name: conf-catalina
-          emptyDir: {}
-        - name: xnat-home
-          emptyDir: {}
-        - name: xnat-home-config
-          emptyDir: {}
-        - name: xnat-home-plugins
-          emptyDir: {}
         - name: conf-plugins
           configMap:
             name: {{ include "xnat-web.fullname" $ }}-plugins
