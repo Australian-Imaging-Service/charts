@@ -25,8 +25,11 @@ metadata:
 spec:
   schedule: {{ .schedule | quote }}
   concurrencyPolicy: Forbid
+  startingDeadlineSeconds: {{ .startingDeadlineSeconds }}
   jobTemplate:
     spec:
+      activeDeadlineSeconds: {{ .activeDeadlineSeconds }}
+      backoffLimit: {{ .backoffLimit }}
       template:
         metadata:
           labels:
@@ -44,12 +47,21 @@ spec:
             runAsUser: 1000
             runAsGroup: 1000
           restartPolicy: Never
+          {{- with $web.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $web.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           containers:
             - name: pipeline-reconciler
               image: {{ printf "%s:%s" .image.repository $tag | quote }}
               imagePullPolicy: IfNotPresent
               securityContext:
                 allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: {{ $web.securityContext.readOnlyRootFilesystem | default false }}
                 capabilities:
                   drop:
                     - ALL
@@ -72,9 +84,13 @@ spec:
                 - name: config
                   mountPath: /etc/pipeline-reconciler
                   readOnly: true
+                - name: tmp
+                  mountPath: /tmp
           volumes:
             - name: config
               configMap:
                 name: {{ $name }}
+            - name: tmp
+              emptyDir: {}
 {{- end }}
 {{- end }}

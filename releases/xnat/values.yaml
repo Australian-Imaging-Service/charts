@@ -79,6 +79,11 @@ xnat-web:
       repository: ghcr.io/australian-imaging-service/pipelines-reconciler
       tag: "26.10.0"
     schedule: "0 2 * * 0"
+    # Skip a run that can't start within this many seconds of its schedule.
+    startingDeadlineSeconds: 3600
+    # Kill a run after this many seconds so a hung job doesn't block later runs.
+    activeDeadlineSeconds: 3600
+    backoffLimit: 1
     # Defaults to http://<xnat-web Service name>:<service.port>.
     xnatHost: ""
     # Existing Secret in the release namespace with XNAT_USER and XNAT_PASS keys.
