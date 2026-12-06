@@ -92,9 +92,15 @@ The pipeline reconciler requires:
 | `image.repository` | Reconciler container image | `ghcr.io/australian-imaging-service/pipelines-reconciler` |
 | `image.tag` | Reconciler image tag | `"26.10.0"` |
 | `schedule` | Cron schedule, in the controller's timezone | `"0 2 * * 0"` |
+| `startingDeadlineSeconds` | Skip a run that can't start within this many seconds of its schedule | `3600` |
+| `activeDeadlineSeconds` | Terminate a run after this many seconds | `3600` |
+| `backoffLimit` | Retries before a run is marked failed | `1` |
 | `xnatHost` | XNAT URL override, reachable from the Pod | `http://<xnat-web Service name>:<service.port>` |
 | `existingSecret` | Required Secret containing `XNAT_USER` and `XNAT_PASS` | `""` |
 | `config` | YAML configuration: `include`, `exclude`, and `enablement` | `{}` |
+
+The job reuses `xnat-web.nodeSelector`, `xnat-web.tolerations` and
+`xnat-web.securityContext.readOnlyRootFilesystem`; `/tmp` is an `emptyDir`.
 
 Enable the Container Service plugin in the XNAT values file:
 
