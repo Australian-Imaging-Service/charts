@@ -33,3 +33,4 @@ jobs:
         with:
           charts_dir: releases
           skip_existing: true
+          mark_as_latest: ${{ github.ref_name == 'main' }}
